@@ -1,15 +1,15 @@
-{ fetchurl, requireFile }:
-
+{
+  fetchurl,
+  requireFile,
+}:
 # You can find information about the Quartus software at https://dl.altera.com/.
 # To be able able to download anything you must fill out a registration form.
 # So the URLs below might not be "stable". (It's probably a good idea to backup
 # the downloaded sources.)
-
 # Even when browsing the encrypted HTTPS site (https://dl.altera.com/) the
 # download links are given as unencrypted http://. Trying to use https://
 # instead results in a browser warning, because the certificate is not trusted
 # (checked 2017-08).
-
 # Old versions of Quartus were named "Quartus II" and came in two editions:
 #   * web (free)
 #   * subscription (paid license)
@@ -24,7 +24,6 @@
 #   free = web | lite
 #   paid1 = subscription | standard
 #   paid2 = pro   # exists since 15.1
-
 # Comments like
 #   # Size: 1.5 GB MD5: 672AD34728F7173AC8AECFB2C7A10484
 # come from dl.altera.com. Nix doesn't consider md5 secure, so we use sha256
@@ -32,27 +31,12 @@
 # outputs the md5 sums for the Quartus Prime 16 Standard Edition components, as
 # is, in the nix store:
 # $ nix-build -A altera-quartuses.sources.v16.standard_edition | while read f; do md5sum "$f"; done
-
-let requireQuartus =
-    { name
-    , sha256
-    }: requireFile
-       { name = name;
-         sha256 = sha256;
-         message = ''
-             Download the quartus artifact ${name} from Intel's FPGA download
-             center, then add it to the store with:
-
-             nix-store --add-fixed sha256 ${name}
-         '';
-       };
-in rec {
-
+{
   v13 = rec {
     recurseForDerivations = true;
     version = "13.0.1.232";
     is32bitPackage = true;
-    baseUrl = "http://download.altera.com/akdlm/software/acdsinst/13.1/162/ib_installers";
+    baseUrl = "http://download.altera.com/akdlm/software/acdsinst/13.0sp1/232/ib_installers";
 
     web_edition = {
       recurseForDerivations = true;
@@ -62,29 +46,30 @@ in rec {
       inherit version is32bitPackage;
       components = {
         recurseForDerivations = true;
-        quartus = requireQuartus
-        {
-            name = "QuartusSetupWeb-${version}.run";
+        quartus =
+          fetchurl
+          {
+            url = "${baseUrl}/QuartusSetupWeb-${version}.run";
             sha256 = "7dd7305cec54949cdef85ae12c7a30a752a68136175a32ed853842c3a31636bc";
-        };
-        modelsim = requireQuartus {
-          name = "ModelSimSetup-${version}.run";
+          };
+        modelsim = fetchurl {
+          url = "${baseUrl}/ModelSimSetup-${version}.run";
           sha256 = "17b1f293e16f1940586c5130f6323fe35576414f7f090590afc11f488572d5b5";
         };
-        arria = requireQuartus {
-          name = "arria_web-${version}.qdz";
+        arria = fetchurl {
+          url = "${baseUrl}/arria_web-${version}.qdz";
           sha256 = "201c6772c53701f4d13d15e21f406c4ca839ef3aa1133409efe611d6e9109251";
         };
-        cyclone = requireQuartus {
-          name = "cyclone_web-${version}.qdz";
+        cyclone = fetchurl {
+          url = "${baseUrl}/cyclone_web-${version}.qdz";
           sha256 = "c91e31e148f30c37487c55ef8089764aef532f268fe54ec6682767c46b35ac24";
         };
-        cyclonev = requireQuartus {
-          name = "cyclonev-${version}.qdz";
+        cyclonev = fetchurl {
+          url = "${baseUrl}/cyclonev-${version}.qdz";
           sha256 = "0fa3b75b6eda1bb28f89559f8169a261b7d0b19503fbfe5b59ea6befa0c24969";
         };
-        max = requireQuartus {
-          url = "max_web-${version}.qdz";
+        max = fetchurl {
+          url = "${baseUrl}/-max_web-${version}.qdz";
           sha256 = "0c479700766456773f0ed483966441ccfc633046bccf1dd473bef61b9528ea21";
         };
       };
@@ -165,7 +150,6 @@ in rec {
     #    };
     #  };
     #};
-
   };
 
   v14 = rec {
@@ -304,7 +288,6 @@ in rec {
         };
       };
     };
-
   };
 
   v15 = rec {
@@ -453,7 +436,6 @@ in rec {
         };
       };
     };
-
   };
 
   v16 = rec {
@@ -602,7 +584,6 @@ in rec {
         };
       };
     };
-
   };
 
   v17 = rec {
@@ -920,7 +901,5 @@ in rec {
     #    };
     #  };
     #};
-
   };
-
 }

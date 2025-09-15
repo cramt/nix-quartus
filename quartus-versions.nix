@@ -1,22 +1,73 @@
-{ stdenv, fetchurl, utillinux, file, bash, glibc, pkgsi686Linux, writeScript
-, nukeReferences, glibcLocales, libfaketime, coreutils, gnugrep, gnused, proot
-, requireFile
-# Runtime libraries:
-, zlib, glib, libpng12, freetype, libSM, libICE, libXrender, fontconfig
-, libXext, libX11, libXtst, gtk2, bzip2, libelf, libXi
-}:
-
-let
-
-  sources = import ./sources.nix { inherit fetchurl requireFile; };
+{
+  stdenv,
+  fetchurl,
+  utillinux,
+  file,
+  bash,
+  glibc,
+  pkgsi686Linux,
+  writeScript,
+  nukeReferences,
+  glibcLocales,
+  libfaketime,
+  coreutils,
+  gnugrep,
+  gnused,
+  proot,
+  requireFile,
+  # Runtime libraries:
+  zlib,
+  glib,
+  libpng12,
+  freetype,
+  libSM,
+  libICE,
+  libXrender,
+  fontconfig,
+  libXext,
+  libX11,
+  libXtst,
+  gtk2,
+  bzip2,
+  libelf,
+  libXi,
+}: let
+  sources = import ./sources.nix {inherit fetchurl requireFile;};
 
   buildQuartus = import ./generic.nix {
     inherit
-      stdenv fetchurl utillinux file bash glibc pkgsi686Linux writeScript
-      nukeReferences glibcLocales libfaketime coreutils gnugrep gnused proot
+      stdenv
+      fetchurl
+      utillinux
+      file
+      bash
+      glibc
+      pkgsi686Linux
+      writeScript
+      nukeReferences
+      glibcLocales
+      libfaketime
+      coreutils
+      gnugrep
+      gnused
+      proot
       # Runtime libraries:
-      zlib glib libpng12 freetype libSM libICE libXrender fontconfig
-      libXext libX11 libXtst gtk2 bzip2 libelf libXi;
+      zlib
+      glib
+      libpng12
+      freetype
+      libSM
+      libICE
+      libXrender
+      fontconfig
+      libXext
+      libX11
+      libXtst
+      gtk2
+      bzip2
+      libelf
+      libXi
+      ;
   };
 
   mkCommonQuartus = srcAttrs:
@@ -24,22 +75,17 @@ let
       inherit (srcAttrs) baseName prettyName is32bitPackage;
       version = srcAttrs.version;
       components = with srcAttrs.components; [
-        quartus cyclone cyclonev
+        quartus
+        cyclone
+        cyclonev
       ];
       #updateComponents = with srcAttrs.updates.components; [
       #  quartus
       #];
     };
-
 in rec {
-
-  inherit sources;
-
   altera-quartus-ii-web-13 =
     mkCommonQuartus sources.v13.web_edition;
-
-  altera-quartus-ii-subscription-13 =
-    mkCommonQuartus sources.v13.subscription_edition;
 
   altera-quartus-ii-web-14 =
     mkCommonQuartus sources.v14.web_edition;
@@ -74,5 +120,4 @@ in rec {
   # Aliases to latest versions
   altera-quartus-prime-lite = altera-quartus-prime-lite-18;
   altera-quartus-prime-standard = altera-quartus-prime-standard-18;
-
 }
